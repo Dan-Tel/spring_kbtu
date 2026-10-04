@@ -4,9 +4,13 @@ import com.example.demo.dto.CreateTodoRequest;
 import com.example.demo.dto.TodoResponse;
 import com.example.demo.dto.UpdateTodoRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -22,15 +26,14 @@ public class TodoController {
     }
 
     @GetMapping
-    public List<TodoResponse> getAll() {
-        List<Todo> todos = todoService.getAll();
-        List<TodoResponse> response = new ArrayList<>();
-
-        for (Todo todo : todos) {
-            response.add(TodoResponse.from(todo));
-        }
-
-        return response;
+    public PagedModel<TodoResponse> getAll(
+            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) String title,
+            @PageableDefault(size = 20, sort = "id") Pageable pageable
+    ) {
+        return new PagedModel<>(
+                todoService.getAll(completed, title, pageable).map(TodoResponse::from)
+        );
     }
 
     @GetMapping("/{id}")

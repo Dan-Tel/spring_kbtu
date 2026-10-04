@@ -1,14 +1,30 @@
 package com.example.demo;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "todo")
 public class Todo {
-    private final Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 64)
     private String title;
+
+    @Column(nullable = false)
     private boolean completed;
 
-    public Todo(Long id, String title, boolean completed) {
-        this.id = id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    public Todo(String title, boolean completed) {
         this.title = title;
         this.completed = completed;
+    }
+
+    protected Todo() {
     }
 
     public Long getId() {
@@ -29,5 +45,13 @@ public class Todo {
 
     public void setCompleted(boolean completed) {
         this.completed = completed;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }
