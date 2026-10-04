@@ -1,5 +1,8 @@
 package com.example.demo;
 
+import com.example.demo.dto.CreateTodoRequest;
+import com.example.demo.dto.UpdateTodoRequest;
+import com.example.demo.exception.TodoNotFoundException;
 import com.example.demo.notification.TodoNotifier;
 import com.example.demo.repository.TodoRepository;
 
@@ -26,13 +29,19 @@ public class TodoService {
     }
 
     public Todo getById(Long id) {
-        return repository.findById(id);
+        Todo todo = repository.findById(id);
+
+        if (todo == null) {
+            throw new TodoNotFoundException(id);
+        }
+
+        return todo;
     }
 
-    public Todo create(Todo request) {
+    public Todo create(CreateTodoRequest request) {
         Todo todo = new Todo(
             nextId++,
-            request.getTitle(),
+            request.title(),
             false
         );
 
@@ -45,20 +54,17 @@ public class TodoService {
         return todo;
     }
 
-    public Todo update(Long id, Todo request) {
-        Todo existing = repository.findById(id);
+    public Todo update(Long id, UpdateTodoRequest request) {
+        Todo existing = getById(id);
 
-        if (existing == null) {
-            return null;
-        }
-
-        existing.setTitle(request.getTitle());
-        existing.setCompleted(request.isCompleted());
+        existing.setTitle(request.title());
+        existing.setCompleted(request.completed());
 
         return repository.save(existing);
     }
 
     public void delete(Long id) {
+        getById(id);
         repository.deleteById(id);
     }
 }

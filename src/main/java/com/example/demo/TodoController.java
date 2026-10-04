@@ -1,12 +1,20 @@
 package com.example.demo;
 
+import com.example.demo.dto.CreateTodoRequest;
+import com.example.demo.dto.TodoResponse;
+import com.example.demo.dto.UpdateTodoRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
-@RequestMapping("/todos")
+@RequestMapping("/api/v1/todos")
 public class TodoController {
-
     private final TodoService todoService;
 
     public TodoController(TodoService todoService) {
@@ -14,30 +22,48 @@ public class TodoController {
     }
 
     @GetMapping
-    public List<Todo> getAll() {
-        return todoService.getAll();
+    public List<TodoResponse> getAll() {
+        List<Todo> todos = todoService.getAll();
+        List<TodoResponse> response = new ArrayList<>();
+
+        for (Todo todo : todos) {
+            response.add(TodoResponse.from(todo));
+        }
+
+        return response;
     }
 
     @GetMapping("/{id}")
-    public Todo getById(@PathVariable Long id) {
-        return todoService.getById(id);
+    public TodoResponse getById(@PathVariable Long id) {
+        return TodoResponse.from(todoService.getById(id));
     }
 
     @PostMapping
-    public Todo create(@RequestBody Todo todo) {
-        return todoService.create(todo);
+    public ResponseEntity<TodoResponse> create(@RequestBody @Valid CreateTodoRequest request, UriComponentsBuilder uri) {
+        TodoResponse response = TodoResponse.from(todoService.create(request));
+
+        URI location = uri
+                .path("/api/v1/todos/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+
+        return ResponseEntity
+                .created(location)
+                .body(response);
     }
 
     @PutMapping("/{id}")
-    public Todo update(
+    public TodoResponse update(
             @PathVariable Long id,
-            @RequestBody Todo todo
+            @RequestBody @Valid UpdateTodoRequest request
     ) {
-        return todoService.update(id, todo);
+        return TodoResponse.from(todoService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         todoService.delete(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
