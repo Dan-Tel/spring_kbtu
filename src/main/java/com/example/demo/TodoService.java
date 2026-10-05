@@ -42,20 +42,16 @@ public class TodoService {
         }
 
         if (completed != null) {
-            return repository.findByCompleted(completed, pageable);
+            return repository.findByCompletedWithCategory(completed, pageable);
         }
 
-        return repository.findAll(pageable);
+        return repository.findAllWithCategory(pageable);
     }
 
     @Transactional(readOnly = true)
     public Todo getById(Long id) {
-        Todo todo = repository.findById(id)
+        Todo todo = repository.findByIdWithCategory(id)
                 .orElseThrow(() -> new TodoNotFoundException(id));
-
-        if (todo == null) {
-            throw new TodoNotFoundException(id);
-        }
 
         return todo;
     }
