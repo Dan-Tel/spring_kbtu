@@ -1,10 +1,10 @@
-package com.example.demo;
+package com.example.demo.todo.infra;
 
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "todo")
-public class Todo {
+public class TodoEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -17,14 +17,14 @@ public class Todo {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
-    private Category category;
+    private CategoryEntity category;
 
-    public Todo(String title, boolean completed) {
+    public TodoEntity(String title, boolean completed) {
         this.title = title;
         this.completed = completed;
     }
 
-    protected Todo() {
+    protected TodoEntity() {
     }
 
     public Long getId() {
@@ -47,11 +47,11 @@ public class Todo {
         this.completed = completed;
     }
 
-    public Category getCategory() {
+    public CategoryEntity getCategory() {
         return category;
     }
 
-    public void setCategory(Category category) {
+    public void setCategory(CategoryEntity category) {
         this.category = category;
     }
 }
