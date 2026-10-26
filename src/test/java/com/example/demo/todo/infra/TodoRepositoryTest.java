@@ -38,7 +38,7 @@ class TodoRepositoryTest {
         TodoEntity todo = new TodoEntity("Test Todo", false);
         todo.setCategory(category);
 
-        TodoEntity saved = todoRepository.saveAndFlush(todo);
+        TodoEntity saved = todoRepository.save(todo);
 
         TodoEntity found = todoRepository
                 .findByIdWithCategory(saved.getId())
