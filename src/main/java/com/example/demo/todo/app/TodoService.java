@@ -10,6 +10,8 @@ import com.example.demo.todo.infra.TodoEntity;
 import com.example.demo.todo.infra.TodoEntityMapper;
 import com.example.demo.todo.infra.TodoRepository;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -53,9 +55,12 @@ public class TodoService {
         return entities.map(mapper::toDomain);
     }
 
+    @Cacheable(cacheNames = "todoById", key = "#id")
     @Transactional(readOnly = true)
-    public Todo getById(Long id) {
-        return mapper.toDomain(findEntity(id));
+    public TodoDetails getById(Long id) {
+        return TodoDetails.from(
+                mapper.toDomain(findEntity(id))
+        );
     }
 
     @Transactional
@@ -89,6 +94,7 @@ public class TodoService {
         return result;
     }
 
+    @CacheEvict(cacheNames = "todoById", key = "#id")
     @Transactional
     public Todo update(Long id, String title, boolean completed) {
         TodoEntity entity = findEntity(id);
@@ -101,6 +107,7 @@ public class TodoService {
         return mapper.toDomain(entity);
     }
 
+    @CacheEvict(cacheNames = "todoById", key = "#id")
     @Transactional
     public void delete(Long id) {
         findEntity(id);

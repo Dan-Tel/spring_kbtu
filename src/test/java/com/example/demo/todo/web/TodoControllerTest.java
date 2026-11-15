@@ -1,5 +1,6 @@
 package com.example.demo.todo.web;
 
+import com.example.demo.todo.app.TodoDetails;
 import com.example.demo.todo.app.TodoService;
 import com.example.demo.todo.domain.Todo;
 
@@ -30,7 +31,7 @@ class TodoControllerTest {
                 1L, "Learn Spring", false, null
         );
 
-        when(service.getById(1L)).thenReturn(todo);
+        when(service.getById(1L)).thenReturn(TodoDetails.from(todo));
 
         mockMvc.perform(get("/api/v1/todos/1"))
                 .andExpect(status().isOk())
