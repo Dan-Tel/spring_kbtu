@@ -1,5 +1,7 @@
 package com.example.demo.todo.app;
 
+import com.example.demo.events.TodoCreated;
+import com.example.demo.events.TodoOutboxRepository;
 import com.example.demo.exception.TodoNotFoundException;
 import com.example.demo.notification.TodoNotifier;
 import com.example.demo.todo.domain.CategoryInfo;
@@ -19,7 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class TodoService {
@@ -27,17 +31,20 @@ public class TodoService {
     private final CategoryRepository categoryRepository;
     private final TodoEntityMapper mapper;
     private final List<TodoNotifier> notifiers;
+    private final TodoOutboxRepository outbox;
 
     public TodoService(
             TodoRepository repository,
             CategoryRepository categoryRepository,
             TodoEntityMapper mapper,
-            List<TodoNotifier> notifiers
+            List<TodoNotifier> notifiers,
+            TodoOutboxRepository outbox
     ) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
         this.mapper = mapper;
         this.notifiers = notifiers;
+        this.outbox = outbox;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +93,13 @@ public class TodoService {
         );
 
         Todo result = mapper.toDomain(saved);
+
+        outbox.append(new TodoCreated(
+                UUID.randomUUID(),
+                result.getId(),
+                result.getTitle(),
+                Instant.now()
+        ));
 
         for (TodoNotifier notifier : notifiers) {
             notifier.onCreated(result);

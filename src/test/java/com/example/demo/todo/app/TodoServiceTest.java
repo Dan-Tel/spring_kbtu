@@ -1,5 +1,6 @@
 package com.example.demo.todo.app;
 
+import com.example.demo.events.TodoOutboxRepository;
 import com.example.demo.notification.TodoNotifier;
 import com.example.demo.todo.domain.Todo;
 import com.example.demo.todo.infra.*;
@@ -29,6 +30,9 @@ class TodoServiceTest {
     @Mock
     private TodoNotifier notifier;
 
+    @Mock
+    private TodoOutboxRepository outbox;
+
     private TodoService service;
 
     @BeforeEach
@@ -37,7 +41,8 @@ class TodoServiceTest {
                 repository,
                 categoryRepository,
                 mapper,
-                List.of(notifier)
+                List.of(notifier),
+                outbox
         );
     }
 

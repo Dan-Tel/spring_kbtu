@@ -1,5 +1,6 @@
 package com.example.demo.external;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -38,7 +39,7 @@ public class ExternalTodoService {
                     e
             );
 
-        } catch (RestClientException e) {
+        } catch (RestClientException | CallNotPermittedException e) {
             return ExternalTodoResponse.unavailable(id);
         }
     }
