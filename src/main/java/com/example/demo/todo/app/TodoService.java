@@ -17,6 +17,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -121,6 +122,7 @@ public class TodoService {
         return mapper.toDomain(entity);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @CacheEvict(cacheNames = "todoById", key = "#id")
     @Transactional
     public void delete(Long id) {

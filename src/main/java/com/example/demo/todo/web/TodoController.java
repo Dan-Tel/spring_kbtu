@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -93,6 +94,7 @@ public class TodoController {
                     )
             )
     })
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping
     public ResponseEntity<TodoResponse> create(
             @RequestBody @Valid CreateTodoRequest request,
@@ -131,6 +133,7 @@ public class TodoController {
                     )
             )
     })
+    @SecurityRequirement(name = "bearerAuth")
     @PutMapping("/{id}")
     public TodoResponse update(
             @PathVariable Long id,
@@ -156,6 +159,7 @@ public class TodoController {
                     )
             )
     })
+    @SecurityRequirement(name = "bearerAuth")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
