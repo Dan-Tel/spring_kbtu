@@ -52,7 +52,6 @@ public class SecurityConfig {
     ) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(withDefaults())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
 
@@ -95,26 +94,5 @@ public class SecurityConfig {
                 )
 
                 .build();
-    }
-
-    @Bean
-    CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.cors.allowed-origin:http://localhost:5173}")
-            String allowedOrigin
-    ) {
-        var cors = new CorsConfiguration();
-
-        cors.setAllowedOrigins(List.of(allowedOrigin));
-        cors.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
-        );
-        cors.setAllowedHeaders(
-                List.of("Authorization", "Content-Type")
-        );
-
-        var source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", cors);
-
-        return source;
     }
 }
