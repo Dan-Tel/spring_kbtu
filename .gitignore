@@ -34,5 +34,6 @@ build/
 
 .env
 .env.*
+!.env.example
 *.pem
 keys/
